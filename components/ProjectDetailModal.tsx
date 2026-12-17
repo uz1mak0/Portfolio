@@ -25,7 +25,9 @@ import {
   FileCheck,
   AlertCircle,
   Github,
-  ExternalLink
+  ExternalLink,
+  BookOpen,
+  Volume2
 } from 'lucide-react';
 import { Project } from '@/lib/portfolioData';
 import confetti from 'canvas-confetti';
@@ -56,6 +58,73 @@ export default function ProjectDetailModal({ project, onClose }: ProjectDetailMo
   const [selectedDriverId, setSelectedDriverId] = useState('TODA-101');
   const [remittanceInput, setRemittanceInput] = useState('50');
   const [todaLogMsg, setTodaLogMsg] = useState<string | null>(null);
+
+  // Simulator States for Project 3 (Pedago Tagalog Learning Platform)
+  const pedagoLessons = [
+    {
+      id: 'greetings',
+      category: 'Greetings & Politeness',
+      tagalog: 'Magandang umaga po! Kumusta na kayo?',
+      pronunciation: 'ma-gan-DANG u-MA-ga po • ku-mus-TA na ka-YO',
+      english: 'Good morning (respectful)! How are you?',
+      grammarNote: '"Po" adds politeness when speaking to elders or strangers, while "kayo" is the plural/respectful form of "you".'
+    },
+    {
+      id: 'commuting',
+      category: 'Riding a Jeepney',
+      tagalog: 'Bayad po! Para po sa kanto.',
+      pronunciation: 'BA-yad po • PA-ra po sa KAN-to',
+      english: 'Here is my fare! Please stop at the corner.',
+      grammarNote: '"Bayad po" is used to pass fare forward in a jeepney; "Para po" signals the driver to pull over.'
+    },
+    {
+      id: 'dining',
+      category: 'Ordering Food',
+      tagalog: 'Pabili po ng isang sinigang at kanin.',
+      pronunciation: 'pa-bi-LI po nang i-SANG si-ni-GANG at KA-nin',
+      english: 'May I buy one order of sinigang and rice, please?',
+      grammarNote: '"Pabili po" is the everyday Filipino phrase for requesting an item at a karinderya or sari-sari store.'
+    }
+  ];
+  const [pedagoCardIdx, setPedagoCardIdx] = useState(0);
+  const [pedagoRevealed, setPedagoRevealed] = useState(false);
+  const [pedagoMastered, setPedagoMastered] = useState<string[]>([]);
+  const [pedagoSpeaking, setPedagoSpeaking] = useState(false);
+
+  const handlePedagoSpeak = (text: string) => {
+    setPedagoSpeaking(true);
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'fil-PH';
+        utterance.rate = 0.9;
+        utterance.onend = () => setPedagoSpeaking(false);
+        utterance.onerror = () => setPedagoSpeaking(false);
+        window.speechSynthesis.speak(utterance);
+        return;
+      }
+    } catch {
+      // fallback timeout below
+    }
+    setTimeout(() => setPedagoSpeaking(false), 900);
+  };
+
+  const handlePedagoMaster = (lessonId: string) => {
+    if (!pedagoMastered.includes(lessonId)) {
+      const next = [...pedagoMastered, lessonId];
+      setPedagoMastered(next);
+      if (next.length === pedagoLessons.length) {
+        try {
+          confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+        } catch {
+          // ignore
+        }
+      }
+    }
+    setPedagoRevealed(false);
+    setPedagoCardIdx((prev) => (prev + 1) % pedagoLessons.length);
+  };
 
   if (!project) return null;
 
@@ -535,6 +604,122 @@ export default function ProjectDetailModal({ project, onClose }: ProjectDetailMo
                   </div>
                 </div>
               )}
+
+              {/* Project 3: Pedago Tagalog Learning Interactive Simulator */}
+              {project.demoType === 'pedago' && (() => {
+                const currentLesson = pedagoLessons[pedagoCardIdx];
+                const isMastered = pedagoMastered.includes(currentLesson.id);
+                return (
+                  <div className="space-y-5">
+                    <div className="p-4 rounded-xl bg-slate-900/60 border border-white/[0.08] backdrop-blur-md space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs font-mono text-amber-400">
+                          <BookOpen className="w-4 h-4" />
+                          <span>Pedago Interactive Tagalog Flashcard & Audio Sandbox</span>
+                        </div>
+                        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                          Mastered: {pedagoMastered.length} / {pedagoLessons.length}
+                        </span>
+                      </div>
+
+                      {/* Scenario Pills */}
+                      <div className="flex flex-wrap gap-2">
+                        {pedagoLessons.map((lesson, idx) => (
+                          <button
+                            key={lesson.id}
+                            type="button"
+                            onClick={() => {
+                              setPedagoCardIdx(idx);
+                              setPedagoRevealed(false);
+                            }}
+                            className={`px-3 py-1.5 rounded-lg text-[11px] font-mono border transition-colors cursor-pointer flex items-center gap-1.5 ${
+                              pedagoCardIdx === idx
+                                ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                                : 'bg-slate-950 border-white/[0.08] text-slate-400 hover:text-slate-200'
+                            }`}
+                          >
+                            {pedagoMastered.includes(lesson.id) && (
+                              <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                            )}
+                            <span>{lesson.category}</span>
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Flashcard Surface */}
+                      <div className="p-5 rounded-xl bg-slate-950 border border-white/[0.08] space-y-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <span className="text-[10px] uppercase tracking-widest font-mono text-amber-400">
+                              Scenario {pedagoCardIdx + 1} • {currentLesson.category}
+                            </span>
+                            <h4 className="text-lg sm:text-xl font-bold text-slate-100">
+                              {currentLesson.tagalog}
+                            </h4>
+                            <p className="text-xs font-mono text-slate-400">
+                              {currentLesson.pronunciation}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handlePedagoSpeak(currentLesson.tagalog)}
+                            className={`btn-minimal px-3 py-2 text-xs gap-1.5 cursor-pointer shrink-0 ${
+                              pedagoSpeaking ? 'border-amber-400/50 text-amber-300' : 'text-slate-300'
+                            }`}
+                            title="Play Pronunciation"
+                          >
+                            <Volume2 className={`w-3.5 h-3.5 ${pedagoSpeaking ? 'animate-pulse text-amber-400' : ''}`} />
+                            <span>{pedagoSpeaking ? 'Speaking...' : 'Listen'}</span>
+                          </button>
+                        </div>
+
+                        {pedagoRevealed ? (
+                          <div className="p-3.5 rounded-lg bg-amber-500/[0.06] border border-amber-500/20 space-y-2 animate-in fade-in">
+                            <div className="text-xs font-semibold text-amber-200">
+                              English: {currentLesson.english}
+                            </div>
+                            <p className="text-xs text-slate-300 leading-relaxed">
+                              <span className="font-mono text-amber-400">Grammar Note: </span>
+                              {currentLesson.grammarNote}
+                            </p>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPedagoRevealed(true)}
+                            className="w-full py-2.5 rounded-lg border border-dashed border-white/15 text-xs font-mono text-slate-400 hover:text-amber-300 hover:border-amber-500/40 transition-colors cursor-pointer"
+                          >
+                            Click to Reveal Translation & Grammar Note
+                          </button>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPedagoRevealed(false);
+                              setPedagoCardIdx((prev) => (prev + 1) % pedagoLessons.length);
+                            }}
+                            className="btn-minimal text-xs text-slate-300 cursor-pointer"
+                          >
+                            Next Phrase →
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handlePedagoMaster(currentLesson.id)}
+                            className="btn-minimal-primary text-xs gap-1.5 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>{isMastered ? 'Mastered ✓ (Next)' : 'Mark as Mastered'}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
             </div>
           )}

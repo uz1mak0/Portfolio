@@ -13,7 +13,7 @@ export interface Project {
   liveDemoUrl?: string;
   accentColor: string;
   badge: string;
-  demoType: 'travel' | 'toda';
+  demoType: 'travel' | 'toda' | 'pedago';
 }
 
 export interface SkillCategory {
@@ -144,6 +144,38 @@ export const PORTFOLIO_DATA = {
       githubUrl: "https://github.com/uz1mak0/yan-ravel.git",
       liveDemoUrl: "https://uz1mak0.github.io/yan-ravel/",
       demoType: "travel"
+    },
+    {
+      id: "pedago-tagalog-platform",
+      title: "Pedago",
+      category: "EdTech & Language Learning",
+      tagline: "Interactive Tagalog language learning platform with 100 grammar lessons, real-life Philippine scenarios, native audio, and smart flashcards.",
+      skills: ["TypeScript", "React", "NextJS", "Tailwind CSS", "Capacitor", "Gemini AI", "PWA / Android"],
+      description: "An interactive Tagalog language learning platform engineered for authentic Filipino fluency. Features 100 structured grammar lessons, 100 real-life Philippine conversation scenarios, native audio pronunciation with Text-to-Speech support, smart flashcards, and cross-platform Web, PWA, and Android delivery via Capacitor.",
+      metrics: [
+        { label: "Grammar Lessons", value: "100 Modules" },
+        { label: "Dialog Scenarios", value: "100 Real-Life" },
+        { label: "Platform Target", value: "Web & Android" }
+      ],
+      architectureOverview: "Built with Next.js 15 App Router, React 19, and Tailwind CSS v4, statically exported for fast edge delivery on GitHub Pages and wrapped with Capacitor 8 for native Android deployment. Integrates Google GenAI audio pipelines and native Text-to-Speech APIs for authentic Tagalog pronunciation, paired with Motion animations and client-side mastery tracking.",
+      keyFeatures: [
+        "100 progressive Tagalog grammar lessons covering markers, verb focus, affixes, and sentence structure",
+        "100 real-life Philippine conversation scenarios with cultural context and natural phrasing",
+        "Native audio pronunciation pipeline powered by Google GenAI and Capacitor Text-to-Speech",
+        "Smart interactive flashcards with progress tracking and active recall practice",
+        "Cross-platform PWA & native Android app packaging via Capacitor with responsive dark UI"
+      ],
+      workflowSteps: [
+        { title: "Curriculum & Scenario Engine", desc: "Serves 100 structured grammar modules and 100 everyday Philippine dialogues with instant client navigation.", tool: "Next.js 15" },
+        { title: "Audio & Pronunciation Pipeline", desc: "Generates and verifies native Tagalog audio clips via GenAI scripts with native TTS fallback.", tool: "Google GenAI / TTS" },
+        { title: "Interactive Practice & Recall", desc: "Drives animated flashcards, dialogue drills, and mastery feedback using Motion and Canvas Confetti.", tool: "React 19 & Motion" },
+        { title: "Multi-Platform Delivery", desc: "Deploys simultaneously as a responsive static web app / PWA and native Android package.", tool: "Capacitor 8" }
+      ],
+      accentColor: "#f59e0b",
+      badge: "EdTech & Mobile",
+      githubUrl: "https://github.com/uz1mak0/Pedago",
+      liveDemoUrl: "https://uz1mak0.github.io/Pedago/",
+      demoType: "pedago"
     }
   ] as Project[],
 
